@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini Fazenda</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #87CEEB;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        #estoque {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        #plantacao {
+            width: 600px;
+            height: 400px;
+            margin: auto;
+
+            background: #8B5A2B;
+            border: 5px solid #5c3b1e;
+
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 5px;
+
+            padding: 5px;
+        }
+
+        .terreno {
+            background: #A66A32;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 40px;
+            cursor: pointer;
+            user-select: none;
+
+            position: relative;
+        }
+
+        .terreno:hover {
+            background: #B9793C;
+        }
+
+        .vazio {
+            background: #754719;
+        }
+
+        .plantado {
+            cursor: default;
+        }
+
+        .crescendo {
+            opacity: 0.5;
+        }
+
+        .tempo {
+            position: absolute;
+            bottom: 5px;
+            font-size: 14px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            padding: 2px 5px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🌾 Mini Fazenda</h1>
+
+    <div id="estoque">
+
+        🌾 Trigo:
+        <span id="trigo">0</span>
+
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+
+        🌱 Sementes:
+        <span id="sementes">10</span>
+
+    </div>
+
+
+    <div id="plantacao"></div>
+
+
+    <script>
+
+        let trigo = 0;
+        let sementes = 10;
+
+        const tempoCrescimento = 5;
+
+        const plantacao = document.getElementById("plantacao");
+
+        const trigoTexto = document.getElementById("trigo");
+        const sementesTexto = document.getElementById("sementes");
+
+
+        function atualizarEstoque() {
+
+            trigoTexto.innerText = trigo;
+            sementesTexto.innerText = sementes;
+
+        }
+
+
+        function criarPlantacao() {
+
+            plantacao.innerHTML = "";
+
+            for (let i = 0; i < 20; i++) {
+
+                const terreno = document.createElement("div");
+
+                terreno.classList.add("terreno");
+                terreno.classList.add("vazio");
+
+                terreno.innerHTML = "🟫";
+
+
+                terreno.onclick = function() {
+
+                    // Se o terreno estiver vazio
+                    if (terreno.classList.contains("vazio")) {
+
+                        // Verifica se tem sementes
+                        if (sementes <= 0) {
+
+                            alert("Você não tem sementes!");
+
+                            return;
+                        }
+
+
+                        // Gasta uma semente
+                        sementes--;
+
+                        atualizarEstoque();
+
+
+                        // Planta
+                        terreno.classList.remove("vazio");
+                        terreno.classList.add("plantado");
+                        terreno.classList.add("crescendo");
+
+                        terreno.innerHTML = "🌱";
+
+
+                        // Cria contador
+                        let tempo = tempoCrescimento;
+
+                        const contador = document.createElement("div");
+
+                        contador.classList.add("tempo");
+
+                        contador.innerText = tempo + "s";
+
+                        terreno.appendChild(contador);
+
+
+                        // Crescimento
+                        const intervalo = setInterval(function() {
+
+                            tempo--;
+
+                            contador.innerText = tempo + "s";
+
+
+                            // Terminou de crescer
+                            if (tempo <= 0) {
+
+                                clearInterval(intervalo);
+
+                                terreno.classList.remove("crescendo");
+
+                                terreno.innerHTML = "🌾";
+
+                                terreno.classList.add("maduro");
+
+                            }
+
+                        }, 1000);
+
+                    }
+
+
+                    // Se estiver maduro
+else if (terreno.classList.contains("maduro")) {
+
+    // Colhe 1 trigo
+    trigo++;
+
+    // 50% de chance de ganhar 1 semente
+    if (Math.random() < 0.5) {
+        sementes++;
+    }
+
+    atualizarEstoque();
+
+    // Volta para vazio
+    terreno.classList.remove("maduro");
+    terreno.classList.remove("plantado");
+
+    terreno.classList.add("vazio");
+
+    terreno.innerHTML = "🟫";
+
+                    }
+
+                };
+
+
+                plantacao.appendChild(terreno);
+
+            }
+
+        }
+
+
+        criarPlantacao();
+        atualizarEstoque();
+
+    </script>
+
+</body>
+</html>
